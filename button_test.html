@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Button Function Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test-container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        h1 { color: #333; }
+        .test-section { margin-bottom: 30px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; }
+        .test-group { margin-bottom: 15px; }
+        .test-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f9f9f9; margin-bottom: 8px; border-radius: 4px; }
+        .button-name { font-weight: bold; color: #444; flex: 1; }
+        button { padding: 8px 15px; margin-right: 10px; cursor: pointer; border: 1px solid #ddd; border-radius: 4px; }
+        .pass { background: #90EE90; }
+        .fail { background: #FFB6C6; }
+        .status { padding: 5px 10px; border-radius: 3px; font-size: 12px; font-weight: bold; }
+        .status.ok { background: #4CAF50; color: white; }
+        .status.missing { background: #ff9800; color: white; }
+        .status.error { background: #f44336; color: white; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 Button Function Test Report</h1>
+        <p>Testing all onclick handlers in index.html</p>
+        
+        <div id="resultsContainer" style="margin-top: 30px;"></div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Test if all functions exist and are callable
+        const buttonFunctions = [
+            // Login page
+            { name: 'switchLoginType()', fn: 'switchLoginType', params: "['doctor', null]" },
+            { name: 'handleLogin()', fn: 'handleLogin' },
+            
+            // Navigation
+            { name: 'navigateToPage()', fn: 'navigateToPage' },
+            { name: 'navigateToConditionPage()', fn: 'navigateToConditionPage' },
+            { name: 'navigateToParametersPage()', fn: 'navigateToParametersPage' },
+            
+            // Doctor section
+            { name: 'switchDoctorSection()', fn: 'switchDoctorSection' },
+            { name: 'goToPatientList()', fn: 'goToPatientList' },
+            { name: 'backToDoctorPage()', fn: 'backToDoctorPage' },
+            { name: 'viewPatientDetail()', fn: 'viewPatientDetail' },
+            { name: 'backToPatientList()', fn: 'backToPatientList' },
+            
+            // Report
+            { name: 'generateReport()', fn: 'generateReport' },
+            { name: 'closeReportModal()', fn: 'closeReportModal' },
+            { name: 'printReport()', fn: 'printReport' },
+            { name: 'downloadReport()', fn: 'downloadReport' },
+            
+            // Notifications
+            { name: 'toggleNotifications()', fn: 'toggleNotifications' },
+            
+            // Alert & Logout
+            { name: 'sendAlert()', fn: 'sendAlert' },
+            { name: 'handleLogout()', fn: 'handleLogout' },
+            
+            // Chatbot
+            { name: 'openChatbot()', fn: 'openChatbot' },
+            { name: 'closeChatbot()', fn: 'closeChatbot' },
+            { name: 'sendChatbotMessage()', fn: 'sendChatbotMessage' }
+        ];
+
+        let resultsHTML = '<div class="test-section"><h2>Function Availability Check</h2>';
+        let passCount = 0;
+        let failCount = 0;
+
+        buttonFunctions.forEach(test => {
+            const exists = typeof window[test.fn] === 'function';
+            const status = exists ? '<span class="status ok">✓ EXISTS</span>' : '<span class="status missing">✗ MISSING</span>';
+            resultsHTML += `<div class="test-item">
+                <span class="button-name">${test.name}</span>
+                <span>${status}</span>
+            </div>`;
+            
+            if (exists) passCount++;
+            else failCount++;
+        });
+
+        resultsHTML += '</div>';
+
+        // Check for missing onclick handlers in HTML elements
+        resultsHTML += '<div class="test-section"><h2>HTML Button Analysis</h2>';
+        resultsHTML += '<p>Checking which HTML elements have onclick handlers...</p>';
+        
+        // This would need to load index.html and check it
+        resultsHTML += '<p style="color: #666; font-size: 12px;">Note: Please open index.html in browser to see live button functionality</p>';
+        resultsHTML += '</div>';
+
+        // Summary
+        resultsHTML += `<div class="test-section" style="background: ${failCount === 0 ? '#e8f5e9' : '#fff3e0'}">
+            <h2>Summary</h2>
+            <p><strong>Functions Found:</strong> ${passCount}</p>
+            <p><strong>Functions Missing:</strong> ${failCount}</p>
+            <p><strong>Status:</strong> ${failCount === 0 ? '✓ All functions defined' : '✗ Some functions missing'}</p>
+        </div>`;
+
+        document.getElementById('resultsContainer').innerHTML = resultsHTML;
+    </script>
+</body>
+</html>

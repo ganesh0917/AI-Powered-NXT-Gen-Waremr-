@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Info Panel</title>
+    <style>
+        #debugPanel {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            color: #0f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 9999;
+            max-width: 400px;
+            border: 2px solid #0f0;
+        }
+        .debug-row {
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .debug-label {
+            min-width: 150px;
+        }
+        .debug-value {
+            text-align: right;
+            color: #0f0;
+        }
+        .status-ok { color: #0f0; }
+        .status-error { color: #f00; }
+        button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 5px 10px;
+            margin: 5px 2px 0 0;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 11px;
+        }
+        button:hover {
+            background: #00ff00;
+        }
+    </style>
+</head>
+<body>
+    <h1>Debug Panel - Open this in another window</h1>
+    <p>Main window (index.html) should be open in another window/tab</p>
+    
+    <div id="debugPanel">
+        <div style="text-align: center; margin-bottom: 10px; color: #0f0;">CURAGENZ Debug Monitor</div>
+        
+        <div class="debug-row">
+            <span class="debug-label">Status:</span>
+            <span class="debug-value" id="statusValue">CHECKING...</span>
+        </div>
+        
+        <div class="debug-row">
+            <span class="debug-label">Current Page:</span>
+            <span class="debug-value" id="pageValue">-</span>
+        </div>
+        
+        <div class="debug-row">
+            <span class="debug-label">Login Type:</span>
+            <span class="debug-value" id="loginTypeValue">-</span>
+        </div>
+        
+        <div class="debug-row">
+            <span class="debug-label">Baby Name:</span>
+            <span class="debug-value" id="babyNameValue">-</span>
+        </div>
+        
+        <div class="debug-row">
+            <span class="debug-label">Baby Age:</span>
+            <span class="debug-value" id="babyAgeValue">-</span>
+        </div>
+        
+        <div class="debug-row">
+            <span class="debug-label">Patient ID:</span>
+            <span class="debug-value" id="patientIdValue">-</span>
+        </div>
+        
+        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #0f0;">
+            <button onclick="openConsole()">Open Console</button>
+            <button onclick="simulatePatient()">Simulate Patient</button>
+            <button onclick="simulateDoctor()">Simulate Doctor</button>
+            <button onclick="reloadMain()">Reload Main</button>
+        </div>
+    </div>
+
+    <script>
+        // Try to communicate with main window
+        let mainWindow = null;
+        
+        function findMainWindow() {
+            // Try to access opener window
+            if (window.opener && !window.opener.closed) {
+                return window.opener;
+            }
+            
+            // Try to access parent window
+            if (window.parent !== window) {
+                return window.parent;
+            }
+            
+            // Try to find in window.open history
+            return null;
+        }
+
+        function getDebugInfo() {
+            const status = document.getElementById('statusValue');
+            const pageElement = document.getElementById('pageValue');
+            const loginTypeElement = document.getElementById('loginTypeValue');
+            const babyNameElement = document.getElementById('babyNameValue');
+            const babyAgeElement = document.getElementById('babyAgeValue');
+            const patientIdElement = document.getElementById('patientIdValue');
+            
+            // try to access main window data
+            mainWindow = findMainWindow();
+            
+            if (mainWindow && !mainWindow.closed) {
+                try {
+                    // Get active page
+                    const activePage = mainWindow.document.querySelector('.page.active');
+                    pageElement.textContent = activePage ? activePage.id : 'NONE-ACTIVE';
+                    pageElement.classList.toggle('status-error', !activePage);
+                    
+                    // Get login type
+                    const loginType = mainWindow.currentLoginType || 'UNDEFINED';
+                    loginTypeElement.textContent = loginType;
+                    
+                    // Get baby info
+                    const babyName = mainWindow.babyName || 'NOT SET';
+                    const babyAge = mainWindow.babyAge !== undefined ? mainWindow.babyAge : 'NOT SET';
+                    babyNameElement.textContent = babyName;
+                    babyAgeElement.textContent = babyAge;
+                    
+                    // Get patient ID
+                    const patientId = mainWindow.currentPatientId || 'NONE';
+                    patientIdElement.textContent = patientId;
+                    
+                    status.textContent = 'CONNECTED';
+                    status.classList.remove('status-error');
+                    status.classList.add('status-ok');
+                } catch (e) {
+                    status.textContent = 'ERROR: ' + e.message;
+                    status.classList.add('status-error');
+                }
+            } else {
+                status.textContent = 'DISCONNECTED - Open index.html in another window/tab';
+                status.classList.add('status-error');
+                pageElement.textContent = '-';
+                loginTypeElement.textContent = '-';
+                babyNameElement.textContent = '-';
+                babyAgeElement.textContent = '-';
+                patientIdElement.textContent = '-';
+            }
+        }
+
+        function openConsole() {
+            if (mainWindow && !mainWindow.closed) {
+                // Focusing on main window and opening console
+                mainWindow.focus();
+                alert('Main window focused. Press F12 to open the console.');
+            } else {
+                alert('Main window not found. Make sure index.html is open in another window');
+            }
+        }
+
+        function simulatePatient() {
+            if (mainWindow && !mainWindow.closed) {
+                mainWindow.focus();
+                mainWindow.switchLoginType('patient');
+                mainWindow.initializePatientMonitoring();
+                mainWindow.navigateToPage('patientMonitoringPage');
+                alert('Patient flow simulated. Check main window.');
+            } else {
+                alert('Main window not found');
+            }
+        }
+
+        function simulateDoctor() {
+            if (mainWindow && !mainWindow.closed) {
+                mainWindow.focus();
+                mainWindow.switchLoginType('doctor');
+                mainWindow.navigateToPage('doctorPage');
+                mainWindow.generatePatientData();
+                mainWindow.populatePatientTable();
+                alert('Doctor flow simulated. Check main window.');
+            } else {
+                alert('Main window not found');
+            }
+        }
+
+        function reloadMain() {
+            if (mainWindow && !mainWindow.closed) {
+                mainWindow.location.reload();
+            } else {
+                alert('Main window not found');
+            }
+        }
+
+        // Update info every second
+        setInterval(getDebugInfo, 1000);
+        
+        // Initial check
+        getDebugInfo();
+    </script>
+</body>
+</html>

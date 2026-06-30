@@ -1,0 +1,168 @@
+# 🚀 QUICK START REFERENCE CARD
+
+## 📌 Print This Page!
+
+---
+
+## 🔌 **USB METHOD (2 MINUTES)**
+
+### Arduino IDE Setup
+```
+1. Install Arduino IDE
+2. File → Preferences
+   Add URL: https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+3. Tools → Boards Manager → Search "esp32" → Install
+4. Tools → Board → ESP32 Dev Module
+5. Tools → Port → Select COM port
+```
+
+### Upload Code
+```
+1. Open: ESP32_USB_COMPLETE.ino
+2. Click Upload ↑
+3. Wait: "Upload complete"
+```
+
+### Test
+```
+Tools → Serial Monitor
+Set baud: 9600
+Should see: TEMP:37.2,HUMID:65,OXYGEN:96
+```
+
+### Dashboard
+```
+1. Open: index.html
+2. Login: WARMER / 151
+3. Go to: Patient Monitor
+4. Click: 🔌 USB button
+5. Select: COM port
+6. ✓ Done!
+```
+
+---
+
+## 🌐 **WiFi METHOD (10 MINUTES)**
+
+### Find Your IP
+```
+Command Prompt:
+  ipconfig
+Look for: IPv4 Address (example: 192.168.1.100)
+```
+
+### Start Server
+```
+PowerShell in project folder:
+  node server.js
+Keep terminal OPEN!
+```
+
+### Configure Code
+```
+Open: ESP32_WiFi_COMPLETE.ino
+
+Find & Replace:
+  const char* ssid = "YOUR_WIFI_NAME";
+  const char* password = "YOUR_PASSWORD";
+  const char* serverIP = "192.168.1.100";  ← YOUR IP!
+
+Save: Ctrl+S
+```
+
+### Upload Code
+```
+1. Click Upload ↑
+2. Wait: "Upload complete"
+```
+
+### Test
+```
+Tools → Serial Monitor
+Should see:
+  ✓ WiFi Connected!
+  📡 Sending: http://192.168.1.100:8080/sensor?...
+  ✓ Server Response: 200
+```
+
+### Dashboard
+```
+1. Open: index.html
+2. Login: WARMER / 151
+3. Go to: Patient Monitor
+4. Click: 🌐 WiFi button
+5. Enter: 192.168.1.100 (your IP)
+6. Port: 8080
+7. Click: Connect
+8. ✓ Done!
+```
+
+---
+
+## ⚠️ **COMMON ISSUES**
+
+| Issue | Fix |
+|-------|-----|
+| No COM port | Restart Arduino IDE, different USB port |
+| Upload failed | Close Serial Monitor first |
+| No WiFi | Check SSID/password spelling |
+| Server won't start | Make sure port 8080 is free |
+| Dashboard can't connect | Check firewall, verify IP with ipconfig |
+
+---
+
+## 📊 **REAL-TIME DATA FORMAT**
+
+**USB:** Updates every **1 second**
+**WiFi:** Updates every **3 seconds**
+
+Data format:
+```
+TEMP:37.2,HUMID:65,OXYGEN:96
+```
+
+---
+
+## 🔗 **IMPORTANT LINKS**
+
+- Arduino IDE: https://www.arduino.cc/en/software
+- Node.js: https://nodejs.org (LTS)
+- ESP32 GitHub: https://github.com/espressif/arduino-esp32
+
+---
+
+## 📝 **SAVE THESE VALUES**
+
+```
+My WiFi SSID: ________________
+My WiFi Password: ________________
+My Computer IP: ________________  (from ipconfig)
+My COM Port: ________________  (from Arduino IDE)
+```
+
+---
+
+## ✅ **STATUS INDICATORS**
+
+✓ **Green (Connected)**
+- 🟢 ESP32 Connected (USB)
+- 🟢 ESP32 Connected (WiFi)
+
+✗ **Red (Disconnected)**
+- 🔴 ESP32 Disconnected
+
+---
+
+## 🎯 **YOUR SETUP PATH**
+
+### Choose ONE:
+
+**Path A: I want fastest setup** → USB Method (2 min)
+
+**Path B: I want wireless** → WiFi Method (10 min)
+
+**Path C: Not sure** → Follow SETUP_CHECKLIST.md
+
+---
+
+**Version:** 1.0 | **Date:** 2026-06-23 | **Status:** ✅ Ready

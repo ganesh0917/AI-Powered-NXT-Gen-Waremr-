@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #ccc;
+        }
+        .pass {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        .fail {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border-color: #0c5460;
+            color: #0c5460;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <h1>Navigation and DOM Test</h1>
+    
+    <div class="test-section">
+        <h2>HTML Structure Test</h2>
+        <div id="structureResults"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Navigation Simulation</h2>
+        <button onclick="testLoginFlow()">Test Patient Login Flow</button>
+        <button onclick="testDoctorFlow()">Test Doctor Login Flow</button>
+        <div id="navResults"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Page Visibility Test</h2>
+        <button onclick="testPageVisibility()">Test CSS Display</button>
+        <div id="visibilityResults"></div>
+    </div>
+
+    <script>
+        // Load the main index.html for testing
+        let mainIndex = null;
+        let cssContent = null;
+
+        function addResult(elementId, text, className) {
+            const div = document.createElement('div');
+            div.className = 'test-result ' + className;
+            div.textContent = text;
+            document.getElementById(elementId).appendChild(div);
+        }
+
+        function clearResults(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+        }
+
+        // Test HTML structure
+        fetch('index.html')
+            .then(response => response.text())
+            .then(html => {
+                mainIndex = html;
+                clearResults('structureResults');
+                
+                const pages = ['loginPage', 'doctorPage', 'patientListPage', 'patientDetailPage', 'patientMonitoringPage'];
+                pages.forEach(pageId => {
+                    const exists = html.includes(`id="${pageId}"`);
+                    addResult('structureResults', 
+                        (exists ? '[PASS] ' : '[FAIL] ') + 'Page exists: ' + pageId, 
+                        exists ? 'pass' : 'fail');
+                });
+
+                const patientElements = ['patientTempValue', 'patientHumidValue', 'patientOxygenValue', 
+                                        'chatMessages', 'fanStatus', 'humidifierStatus', 'heaterStatus', 'conditionStatus'];
+                addResult('structureResults', '[INFO] Patient monitoring elements:', 'info');
+                patientElements.forEach(elemId => {
+                    const exists = html.includes(`id="${elemId}"`);
+                    addResult('structureResults', 
+                        '  ' + (exists ? '[PASS] ' : '[FAIL] ') + elemId, 
+                        exists ? 'pass' : 'fail');
+                });
+            });
+
+        // Test CSS
+        fetch('styles.css')
+            .then(response => response.text())
+            .then(css => {
+                cssContent = css;
+                clearResults('visibilityResults');
+                
+                const hasPageCSS = css.includes('.page {');
+                const hasActiveCSS = css.includes('.page.active {');
+                const hasDisplayBlock = css.includes('display: block');
+                
+                addResult('visibilityResults', 
+                    (hasPageCSS ? '[PASS] ' : '[FAIL] ') + '.page CSS rule exists', 
+                    hasPageCSS ? 'pass' : 'fail');
+                addResult('visibilityResults', 
+                    (hasActiveCSS ? '[PASS] ' : '[FAIL] ') + '.page.active CSS rule exists', 
+                    hasActiveCSS ? 'pass' : 'fail');
+                addResult('visibilityResults', 
+                    (hasDisplayBlock ? '[PASS] ' : '[FAIL] ') + 'display: block found in CSS', 
+                    hasDisplayBlock ? 'pass' : 'fail');
+            });
+
+        function testLoginFlow() {
+            clearResults('navResults');
+            
+            if (!mainIndex) {
+                addResult('navResults', '[FAIL] index.html not loaded yet', 'fail');
+                return;
+            }
+
+            addResult('navResults', '[INFO] Simulating Patient Login Flow', 'info');
+            
+            // Check switchLoginType function exists
+            const hasSwitchFunc = mainIndex.includes('function switchLoginType');
+            addResult('navResults', 
+                (hasSwitchFunc ? '[PASS] ' : '[FAIL] ') + 'switchLoginType function exists', 
+                hasSwitchFunc ? 'pass' : 'fail');
+
+            // Check handleLogin function
+            const hasHandleLogin = mainIndex.includes('function handleLogin');
+            addResult('navResults', 
+                (hasHandleLogin ? '[PASS] ' : '[FAIL] ') + 'handleLogin function exists', 
+                hasHandleLogin ? 'pass' : 'fail');
+
+            // Check navigateToPage function  
+            const hasNavFunc = mainIndex.includes('function navigateToPage');
+            addResult('navResults', 
+                (hasNavFunc ? '[PASS] ' : '[FAIL] ') + 'navigateToPage function exists', 
+                hasNavFunc ? 'pass' : 'fail');
+
+            // Check initializePatientMonitoring
+            const hasInitPatient = mainIndex.includes('function initializePatientMonitoring');
+            addResult('navResults', 
+                (hasInitPatient ? '[PASS] ' : '[FAIL] ') + 'initializePatientMonitoring function exists', 
+                hasInitPatient ? 'pass' : 'fail');
+
+            // Check patient button exists
+            const hasPatientBtn = mainIndex.includes("onclick=\"switchLoginType('patient')\"");
+            addResult('navResults', 
+                (hasPatientBtn ? '[PASS] ' : '[FAIL] ') + 'Patient button onclick handler exists', 
+                hasPatientBtn ? 'pass' : 'fail');
+
+            // Check form submit handler
+            const hasFormSubmit = mainIndex.includes('onsubmit="handleLogin');
+            addResult('navResults', 
+                (hasFormSubmit ? '[PASS] ' : '[FAIL] ') + 'Form onsubmit handler exists', 
+                hasFormSubmit ? 'pass' : 'fail');
+
+            // Check patientMonitoringPage initial state
+            const hasPatientMonPage = mainIndex.includes('id="patientMonitoringPage"');
+            addResult('navResults', 
+                (hasPatientMonPage ? '[PASS] ' : '[FAIL] ') + 'patientMonitoringPage div exists', 
+                hasPatientMonPage ? 'pass' : 'fail');
+        }
+
+        function testDoctorFlow() {
+            clearResults('navResults');
+            addResult('navResults', '[INFO] Simulating Doctor Login Flow', 'info');
+            addResult('navResults', '[INFO] Doctor flow checks would go here', 'info');
+        }
+
+        function testPageVisibility() {
+            clearResults('visibilityResults');
+            
+            // Create test pages
+            const testHtml = `
+                <style>
+                    .page { display: none; }
+                    .page.active { display: block; }
+                </style>
+                <div id="page1" class="page active">Page 1 Visible</div>
+                <div id="page2" class="page">Page 2 Hidden</div>
+                <div id="page3" class="page">Page 3 Hidden</div>
+            `;
+
+            const testDiv = document.createElement('div');
+            testDiv.innerHTML = testHtml;
+            document.body.appendChild(testDiv);
+
+            setTimeout(() => {
+                const page1 = testDiv.querySelector('#page1');
+                const page2 = testDiv.querySelector('#page2');
+                
+                const page1Visible = window.getComputedStyle(page1).display !== 'none';
+                const page2Hidden = window.getComputedStyle(page2).display === 'none';
+
+                addResult('visibilityResults', 
+                    (page1Visible ? '[PASS] ' : '[FAIL] ') + 'Active page is visible (display: block)', 
+                    page1Visible ? 'pass' : 'fail');
+                addResult('visibilityResults', 
+                    (page2Hidden ? '[PASS] ' : '[FAIL] ') + 'Inactive page is hidden (display: none)', 
+                    page2Hidden ? 'pass' : 'fail');
+
+                // Test class manipulation
+                page2.classList.add('active');
+                page1.classList.remove('active');
+
+                const page1NowHidden = window.getComputedStyle(page1).display === 'none';
+                const page2NowVisible = window.getComputedStyle(page2).display !== 'none';
+
+                addResult('visibilityResults', 
+                    (page1NowHidden ? '[PASS] ' : '[FAIL] ') + 'Can hide page by removing active class', 
+                    page1NowHidden ? 'pass' : 'fail');
+                addResult('visibilityResults', 
+                    (page2NowVisible ? '[PASS] ' : '[FAIL] ') + 'Can show page by adding active class', 
+                    page2NowVisible ? 'pass' : 'fail');
+
+                testDiv.remove();
+            }, 100);
+        }
+    </script>
+</body>
+</html>

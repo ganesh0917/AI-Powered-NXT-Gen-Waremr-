@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Function Test</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .test { padding: 10px; margin: 10px 0; background: #f0f0f0; }
+        button { padding: 8px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Quick Navigation Test</h1>
+    
+    <div class="test">
+        <h3>Test 1: Check if Functions Load from script.js</h3>
+        <p>Open browser console (F12) after loading to see test results</p>
+        <button onclick="testFunctions()">Run Function Tests</button>
+        <div id="output1"></div>
+    </div>
+    
+    <div class="test">
+        <h3>Test 2: Simulate Navigation</h3>
+        <button onclick="simulatePatientFlow()">Simulate Patient Login</button>
+        <button onclick="simulateDoctorlFlow()">Simulate Doctor Login</button>
+        <div id="output2"></div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function log(msg, elementId = 'output1') {
+            console.log(msg);
+            const div = document.createElement('p');
+            div.textContent = msg;
+            document.getElementById(elementId).appendChild(div);
+        }
+
+        function testFunctions() {
+            document.getElementById('output1').innerHTML = '';
+            
+            log('Checking functions...');
+            log('switchLoginType: ' + (typeof switchLoginType === 'function' ? 'OK' : 'MISSING'));
+            log('handleLogin: ' + (typeof handleLogin === 'function' ? 'OK' : 'MISSING'));
+            log('navigateToPage: ' + (typeof navigateToPage === 'function' ? 'OK' : 'MISSING'));
+            log('initializePatientMonitoring: ' + (typeof initializePatientMonitoring === 'function' ? 'OK' : 'MISSING'));
+            
+            log('\nChecking global variables...');
+            log('currentLoginType: ' + currentLoginType);
+            log('babyName: ' + (typeof babyName === 'undefined' ? 'not initialized' : babyName));
+            
+            log('\nAll checks complete - see console for details');
+        }
+
+        function simulatePatientFlow() {
+            document.getElementById('output2').innerHTML = '';
+            log('SIMULATING PATIENT FLOW', 'output2');
+            log('Step 1: Setting login type to patient...', 'output2');
+            switchLoginType('patient');
+            log('Current login type: ' + currentLoginType, 'output2');
+            
+            log('Step 2: Initializing patient monitoring...', 'output2');
+            initializePatientMonitoring();
+            log('Patient initialization complete', 'output2');
+            
+            log('Step 3: Navigating to patient monitoring page...', 'output2');
+            navigateToPage('patientMonitoringPage');
+            log('Navigation complete - patient page should be visible now', 'output2');
+            log('\n[CHECK MAIN WINDOW] - Patient dashboard should be showing', 'output2');
+        }
+
+        function simulateDoctorlFlow() {
+            document.getElementById('output2').innerHTML = '';
+            log('SIMULATING DOCTOR FLOW', 'output2');
+            log('Setting login type to doctor...', 'output2');
+            // Note: We don't call switchLoginType since we're just simulating
+            currentLoginType = 'doctor';
+            log('Current login type: ' + currentLoginType, 'output2');
+            
+            log('Navigating to doctor page...', 'output2');
+            navigateToPage('doctorPage');
+            log('Navigation complete - doctor page should be visible now', 'output2');
+            log('\n[CHECK MAIN WINDOW] - Doctor dashboard should be showing', 'output2');
+        }
+    </script>
+</body>
+</html>
